@@ -210,7 +210,8 @@
 
     function adopt(win) {
       const bar = $('.win-bar', win);
-      const title = $('.win-title', win).textContent;
+      const heading = $('.win-title', win);
+      const title = heading.textContent;
       const status = $('.status-text', win);
       const acts = [['min', 0, 'minimize'], ['max', 1, 'maximize'], ['close', 3, 'close']]
         .filter(([act]) => act !== 'max' || win === main);
@@ -287,7 +288,10 @@
         }
       }
 
-      const task = el('button', { className: 'btn task', type: 'button' }, ico(win.dataset.ico, 'sm'), el('span', { textContent: title }));
+      const label = el('span', { textContent: title });
+      const task = el('button', { className: 'btn task', type: 'button' }, ico(win.dataset.ico, 'sm'), label);
+      new MutationObserver(() => { label.textContent = heading.textContent; })
+        .observe(heading, { childList: true, characterData: true, subtree: true });
       task.addEventListener('click', () => {
         if (win.hidden) show(win);
         else if (win.classList.contains('is-active')) hide(win);
@@ -905,7 +909,8 @@
 
   function stuff(table) {
     const USER = 'osfv';
-    const KEY = 'stuff:1';
+    const HIDE = new Set([USER, 'whatthefuckismypcdoing', 'soundestop', 'applemusicscrobbler']);
+    const KEY = 'stuff:2';
     const body = table.tBodies[0];
     const note = (...kids) => body.replaceChildren(el('tr', null, el('td', { colSpan: 4 }, ...kids)));
 
@@ -938,7 +943,7 @@
       .then(all => {
         const repos = all
           .filter(r => !r.fork && !r.archived && r.stargazers_count &&
-            r.name.toLowerCase() !== USER && !r.name.endsWith('.github.io'))
+            !HIDE.has(r.name.toLowerCase()) && !r.name.endsWith('.github.io'))
           .sort((a, b) => b.stargazers_count - a.stargazers_count)
           .slice(0, 6)
           .map(r => ({ name: r.name, url: r.html_url, lang: r.language, stars: r.stargazers_count, pushed: r.pushed_at }));

@@ -18,7 +18,7 @@
   <link rel="icon" type="image/png" href="/assets/iqad.png" />
   <link rel="canonical" href="https://iqad.me/now" />
   <link rel="preload" href="assets/fonts/DepartureMono-Regular.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="site.css?v=15" />
+  <link rel="stylesheet" href="site.css?v=16" />
   <style>
     html:not(.is-ready) main{visibility:hidden}
     html:not(.is-loading) .player{visibility:hidden}
@@ -77,10 +77,10 @@
 
     <section class="win win-side" data-ico="media" data-label="on repeat" aria-labelledby="player-title">
       <header class="win-bar">
-        <span class="win-title" id="player-title">on repeat - Media Player</span>
+        <span class="win-title" id="player-title">Windows Media Player</span>
       </header>
       <div class="menubar" aria-hidden="true">
-        <span>File</span><span>View</span><span>Play</span><span>Help</span>
+        <span>File</span><span>View</span><span>Play</span><span>Go</span><span>Help</span>
       </div>
       <div class="player" hidden>
         <div class="screen" aria-hidden="true">
@@ -88,20 +88,22 @@
             <canvas class="art"></canvas>
             <canvas class="cube" width="44" height="44"></canvas>
           </div>
-          <div class="readout">
-            <canvas class="viz"></canvas>
-            <div class="readout-title"><span class="loading">loading...</span></div>
-            <div class="readout-artist"></div>
-          </div>
+          <canvas class="viz"></canvas>
         </div>
         <input class="seek" type="range" min="0" max="120" step="1" value="0" aria-label="seek" />
         <div class="controls">
           <button class="btn key" type="button" data-act="play" aria-label="play"><i class="ico gl" style="--n: 12"></i></button>
+          <button class="btn key" type="button" data-act="pause" aria-label="pause"><i class="ico gl" style="--n: 13"></i></button>
           <button class="btn key" type="button" data-act="stop" aria-label="stop"><i class="ico gl" style="--n: 14"></i></button>
-          <button class="btn key" type="button" data-step="-1" aria-label="previous song"><i class="ico gl" style="--n: 15"></i></button>
+          <button class="btn key gap" type="button" data-step="-1" aria-label="previous song"><i class="ico gl" style="--n: 15"></i></button>
           <button class="btn key" type="button" data-step="1" aria-label="next song"><i class="ico gl" style="--n: 16"></i></button>
           <a class="btn listen" href="https://open.spotify.com" target="_blank" rel="noopener">listen ↗</a>
         </div>
+        <dl class="display" aria-hidden="true">
+          <dt>Clip:</dt><dd class="readout-title"><span class="loading">loading...</span></dd>
+          <dt>Author:</dt><dd class="readout-artist"></dd>
+          <dt>Track:</dt><dd class="readout-pos">--</dd>
+        </dl>
       </div>
       <ol class="tracks">
       <!-- tracks:start -->
@@ -124,12 +126,13 @@
       </ol>
       <footer class="statusbar" hidden>
         <span class="play-state" role="status">Stopped</span>
-        <span class="readout-time">00:00 / 00:00</span>
+        <span class="readout-time">0:00 / 0:00</span>
+        <span class="mute" title="muted"><i class="ico gl" style="--n: 17"></i><span class="sr-only">muted</span></span>
       </footer>
     </section>
   </main>
 
-  <script src="site.js?v=3"></script>
+  <script src="site.js?v=4"></script>
   <script>
     (() => {
       const html = document.documentElement;
@@ -443,7 +446,6 @@
       const tracks = [...list.querySelectorAll('li')].map(li => {
         const [min, sec] = (li.dataset.time || '').split(':').map(Number);
         return {
-          row: li,
           img: li.querySelector('img'),
           title: li.querySelector('.song').textContent.trim(),
           href: li.querySelector('.song').href,
@@ -455,24 +457,26 @@
 
       const win = player.closest('.win');
       const $ = s => win.querySelector(s);
-      const art = $('.art'), viz = $('.viz'), seek = $('.seek'), status = $('.play-state'), time = $('.readout-time');
-      const title = $('.readout-title'), artist = $('.readout-artist'), listen = $('.listen');
-      const toggle = $('[data-act="play"]');
+      const screen = $('.screen'), art = $('.art'), viz = $('.viz'), seek = $('.seek');
+      const heading = $('.win-title'), status = $('.play-state'), time = $('.readout-time');
+      const title = $('.readout-title'), artist = $('.readout-artist'), pos = $('.readout-pos'), listen = $('.listen');
+      const keys = { play: $('[data-act="play"]'), pause: $('[data-act="pause"]'), stop: $('[data-act="stop"]') };
 
       player.hidden = false;
       status.parentNode.hidden = false;
-      list.classList.add('is-live');
+      list.classList.add('sr-only');
+      list.querySelectorAll('a').forEach(a => { a.tabIndex = -1; });
 
       const FRAME = 70;
       const GLYPHS = 'abcdefghijklmnopqrstuvwxyz0123456789#$%&*+=?';
       const dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
       const pad = n => String(n).padStart(2, '0');
-      const stamp = s => pad(s / 60 | 0) + ':' + pad(s % 60 | 0);
+      const stamp = s => (s / 60 | 0) + ':' + pad(s % 60 | 0);
 
       let index = 0, artIndex = 0, booted = false, playing = false, at = 0, clock = 0;
 
-      // cover art: 0 = chunkiest, 1 = resting, 2 = fine, 3 = original
-      const LOW = 0, REST = 1, SHARP = 3;
+      // cover art in art pixels: 0 = chunkiest, 1 = paused, 2 = playing (2x like the rest of the site)
+      const CELLS = [6, 22, 66], LOW = 0, REST = 1, SHARP = 2;
       const actx = art.getContext('2d');
       const scratch = document.createElement('canvas');
       const sctx = scratch.getContext('2d');
@@ -488,14 +492,9 @@
         const img = tracks[artIndex].img;
         actx.clearRect(0, 0, size, size);
         if (!booted || !img.naturalWidth) return;
-        const cells = [11, size / 3, size][level];
-        if (!cells) {
-          actx.imageSmoothingEnabled = true;
-          actx.drawImage(img, 0, 0, size, size);
-          return;
-        }
+        const cells = CELLS[level];
         scratch.width = scratch.height = cells;
-        sctx.imageSmoothingEnabled = false;
+        sctx.imageSmoothingQuality = 'high';
         sctx.drawImage(img, 0, 0, cells, cells);
         actx.imageSmoothingEnabled = false;
         actx.drawImage(scratch, 0, 0, size, size);
@@ -568,12 +567,14 @@
       }
 
       // spectrum: LED columns, 3px cells, peak caps that hang then fall
-      const CELL = 3, BAR = 4, ROWS = 16;
+      const CELL = 3, BAR = 4, ROWS = 10;
       const vctx = viz.getContext('2d');
       let bars = [], peaks = [], goals = [], hang = [], vizTimer = 0, beat = 0;
 
       function fitViz() {
-        const n = Math.max(4, Math.floor(viz.parentNode.clientWidth / (CELL * BAR)));
+        const css = getComputedStyle(screen);
+        const room = screen.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight);
+        const n = Math.max(4, Math.floor((room + CELL) / (CELL * BAR)));
         if (n === bars.length) return;
         viz.width = n * CELL * BAR - CELL;
         viz.height = ROWS * CELL;
@@ -586,7 +587,7 @@
         drawViz();
       }
       function pose() {
-        bars = bars.map((_, i) => 3 + Math.round(9 * (1 - i / bars.length) * (0.5 + 0.5 * Math.abs(Math.sin(i * 1.7)))));
+        bars = bars.map((_, i) => 2 + Math.round((ROWS - 4) * (1 - i / bars.length) * (0.5 + 0.5 * Math.abs(Math.sin(i * 1.7)))));
         peaks = bars.map(h => h + 1);
       }
       function drawViz() {
@@ -595,7 +596,7 @@
           const x = i * CELL * BAR;
           for (let r = 0; r < ROWS; r++) {
             const lit = r < bars[i];
-            vctx.fillStyle = !lit ? '#0b260b' : r < 9 ? '#0f0' : r < 13 ? '#ff0' : '#f00';
+            vctx.fillStyle = !lit ? '#0b260b' : r < ROWS * 0.6 ? '#0f0' : r < ROWS * 0.85 ? '#ff0' : '#f00';
             vctx.fillRect(x, (ROWS - 1 - r) * CELL, CELL * (BAR - 1), CELL - 1);
           }
           if (peaks[i] > 0) {
@@ -616,7 +617,7 @@
             goals[i] = Math.min(ROWS, Math.round(ROWS * (0.5 + 0.5 * low) * (0.3 + 0.7 * Math.random()) * kick));
           }
           const d = goals[i] - bars[i];
-          bars[i] += d > 0 ? Math.min(4, d) : Math.max(-1, d);
+          bars[i] += d > 0 ? Math.min(3, d) : Math.max(-1, d);
           if (bars[i] >= peaks[i]) {
             peaks[i] = bars[i];
             hang[i] = 5;
@@ -634,17 +635,19 @@
         seek.setAttribute('aria-valuetext', stamp(at) + ' of ' + stamp(t.secs));
         time.textContent = stamp(at) + ' / ' + stamp(t.secs);
       }
+      function showState() {
+        const state = playing ? 'play' : at ? 'pause' : 'stop';
+        status.textContent = { play: 'Playing', pause: 'Paused', stop: 'Stopped' }[state];
+        for (const [name, key] of Object.entries(keys)) key.setAttribute('aria-pressed', name === state);
+      }
       function show(i) {
         index = (i + tracks.length) % tracks.length;
         const t = tracks[index];
         at = 0;
         seek.max = t.secs;
         listen.href = t.href;
-        tracks.forEach(other => {
-          other.row.classList.toggle('is-current', other === t);
-          other.row.querySelector('.song').toggleAttribute('aria-current', other === t);
-        });
-        t.row.scrollIntoView({ block: 'nearest' });
+        heading.textContent = t.title + '.mp3 - Windows Media Player';
+        pos.textContent = pad(index + 1) + ' of ' + pad(tracks.length);
         showTime();
         stopMarquee();
         typeIn(title, t.title);
@@ -654,9 +657,7 @@
       function play(on) {
         playing = on;
         player.classList.toggle('is-playing', on);
-        toggle.setAttribute('aria-label', on ? 'pause' : 'play');
-        toggle.firstElementChild.style.setProperty('--n', on ? 13 : 12);
-        status.textContent = on ? 'Playing (muted)' : at ? 'Paused' : 'Stopped';
+        showState();
         clearInterval(clock);
         if (on) {
           clock = setInterval(() => {
@@ -669,13 +670,18 @@
         if (!switching) { target = settle(); stepArt(); }
         if (on) startMarquee(); else stopMarquee();
         if (reduce) {
-          if (on) pose(); else bars = bars.map(() => 0), peaks = bars.slice();
+          if (on) pose();
+          else {
+            bars = bars.map(() => 0);
+            peaks = bars.slice();
+          }
           drawViz();
         } else if (!vizTimer) vizTick();
       }
 
-      toggle.addEventListener('click', () => play(!playing));
-      $('[data-act="stop"]').addEventListener('click', () => {
+      keys.play.addEventListener('click', () => play(true));
+      keys.pause.addEventListener('click', () => { if (playing) play(false); });
+      keys.stop.addEventListener('click', () => {
         at = 0;
         showTime();
         play(false);
@@ -686,15 +692,7 @@
       seek.addEventListener('input', () => {
         at = Number(seek.value);
         showTime();
-        if (!playing) status.textContent = at ? 'Paused' : 'Stopped';
-      });
-      list.addEventListener('click', e => {
-        const row = e.target.closest('li');
-        const i = tracks.findIndex(t => t.row === row);
-        if (i < 0) return;
-        e.preventDefault();
-        if (i !== index) show(i);
-        if (!playing) play(true);
+        if (!playing) showState();
       });
       win.addEventListener('keydown', e => {
         if (e.target === seek || e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
@@ -702,7 +700,7 @@
         show(index + (e.key === 'ArrowLeft' ? -1 : 1));
       });
 
-      new ResizeObserver(() => { fit(); paint(); fitViz(); }).observe(art);
+      new ResizeObserver(() => { fit(); paint(); fitViz(); }).observe(screen);
 
       function boot() {
         if (booted) return;
