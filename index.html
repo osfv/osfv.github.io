@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>iqad</title>
   <meta name="description" content="Discord bots, backend experiments, and small tools by Vince." />
-  <meta name="theme-color" content="#141414" />
+  <meta name="theme-color" content="#008080" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://iqad.me" />
   <meta property="og:title" content="iqad" />
@@ -19,36 +19,117 @@
   <link rel="icon" type="image/png" href="/assets/iqad.png" />
   <link rel="canonical" href="https://iqad.me" />
   <link rel="preload" href="assets/fonts/DepartureMono-Regular.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="site.css?v=13" />
+  <link rel="stylesheet" href="site.css?v=15" />
   <style>html:not(.is-ready) main{visibility:hidden}</style>
-  <noscript><style>html:not(.is-ready) main{visibility:visible}.mark,h1,h1 .word,p,.stamp,.albums,.albums li{opacity:1!important;animation:none!important}</style></noscript>
+  <noscript><style>html:not(.is-ready) main{visibility:visible}</style></noscript>
 </head>
 <body class="home">
-  <main>
-    <h1>
-      <span class="word" style="--i:0">hi,</span>
-      <span class="word" style="--i:1">i'm</span>
-      <span class="word" style="--i:2">iqad.</span>
-    </h1>
-    <p>
-      i make Discord bots, and QOL tools.
-    </p>
-    <p>
-      most of my code is on <a href="https://github.com/osfv">GitHub</a>.
-      my less serious stuff is on <a href="https://iqad.baby">iqad.baby</a>.
-    </p>
-    <p>
-      right now my main focus is on building and maintaining a couple of Discord bots for small servers.
-    </p>
-    <p>
-      you can reach me through <a href="https://github.com/osfv">GitHub</a>, <a href="https://x.com/oxcipity">X</a>, or <a href="mailto:hi@iqad.baby">email</a> me.
-    </p>
-    <p>
-      <a href="/now">currently →</a>
-    </p>
+  <main class="desk">
+    <section class="win win-main is-active" data-ico="web" aria-labelledby="ie-title">
+      <header class="win-bar">
+        <span class="win-title" id="ie-title">iqad's homepage - Internet Explorer</span>
+      </header>
+      <div class="menubar" aria-hidden="true">
+        <span>File</span><span>Edit</span><span>View</span><span>Favorites</span><span>Tools</span><span>Help</span>
+      </div>
+      <form class="addr" action="/">
+        <span class="btn is-off" aria-hidden="true">←</span>
+        <label for="url">Address</label>
+        <input id="url" name="url" value="https://iqad.me/" spellcheck="false" autocomplete="off" autocapitalize="off" />
+        <button class="btn" type="submit">Go</button>
+      </form>
+      <div class="view">
+        <div class="page scroll">
+          <h1 class="flame">hi, i'm iqad.</h1>
+          <div class="banner">
+            <picture>
+              <source srcset="assets/gifs/dance.png" media="(prefers-reduced-motion: reduce)" />
+              <img src="assets/gifs/dance.gif" width="144" height="120" alt="" />
+            </picture>
+            <div class="marquee"><span>~*~ welcome 2 my homepage ~*~ discord bots ~*~ QOL tools ~*~ saturn enjoyer ~*~ best viewed with eyes ~*~</span></div>
+            <picture class="flip">
+              <source srcset="assets/gifs/dance.png" media="(prefers-reduced-motion: reduce)" />
+              <img src="assets/gifs/dance.gif" width="144" height="120" alt="" />
+            </picture>
+          </div>
+          <p>
+            i make Discord bots, and QOL tools.
+          </p>
+          <p>
+            most of my code is on <a href="https://github.com/osfv">GitHub</a>.
+            my less serious stuff is on <a href="https://iqad.baby">iqad.baby</a>.
+          </p>
+          <table class="stuff" id="stuff">
+            <caption>my stuff</caption>
+            <thead>
+              <tr><th>repo</th><th class="lang">lang</th><th class="num">stars</th><th class="state">status</th></tr>
+            </thead>
+            <tbody>
+              <tr><td colspan="4"><a href="https://github.com/osfv">it's all on GitHub →</a></td></tr>
+            </tbody>
+          </table>
+          <p>
+            right now my main focus is on building and maintaining a couple of Discord bots for small servers.
+          </p>
+          <p>
+            you can reach me through <a href="https://github.com/osfv">GitHub</a>, <a href="https://x.com/oxcipity">X</a>, or <a href="mailto:hi@iqad.baby">email</a> me.
+            <picture class="below">
+              <source srcset="assets/gifs/email.png" media="(prefers-reduced-motion: reduce)" />
+              <img src="assets/gifs/email.gif" width="214" height="70" alt="" />
+            </picture>
+          </p>
+          <p>
+            <a href="/now">currently →</a>
+            <picture>
+              <source srcset="assets/gifs/new.png" media="(prefers-reduced-motion: reduce)" />
+              <img src="assets/gifs/new.gif" width="88" height="32" alt="new" />
+            </picture>
+          </p>
+          <div class="buttons">
+            <picture>
+              <source srcset="assets/gifs/btn-notepad.png" media="(prefers-reduced-motion: reduce)" />
+              <img src="assets/gifs/btn-notepad.gif" width="228" height="86" alt="this site created with Notepad" />
+            </picture>
+            <picture>
+              <source srcset="assets/gifs/btn-otaku.png" media="(prefers-reduced-motion: reduce)" />
+              <img src="assets/gifs/btn-otaku.gif" width="176" height="70" alt="anime otaku top" />
+            </picture>
+            <picture>
+              <source srcset="assets/gifs/btn-chibi.png" media="(prefers-reduced-motion: reduce)" />
+              <img src="assets/gifs/btn-chibi.gif" width="176" height="62" alt="chibi chibi's world" />
+            </picture>
+            <picture>
+              <source srcset="assets/gifs/btn-catgirls.png" media="(prefers-reduced-motion: reduce)" />
+              <img src="assets/gifs/btn-catgirls.gif" width="178" height="26" alt="i love catgirls" />
+            </picture>
+            <picture>
+              <source srcset="assets/gifs/neko.png" media="(prefers-reduced-motion: reduce)" />
+              <img src="assets/gifs/neko.gif" width="100" height="100" alt="" />
+            </picture>
+          </div>
+          <p class="stamp" id="visits" hidden></p>
+        </div>
+      </div>
+      <footer class="statusbar">
+        <span class="status-text">Done</span>
+        <span aria-hidden="true">Internet</span>
+      </footer>
+    </section>
+
+    <section class="win win-side" data-ico="pic" data-label="iqad.bmp" aria-labelledby="paint-title">
+      <header class="win-bar">
+        <span class="win-title" id="paint-title">iqad.bmp - Paint</span>
+      </header>
+      <div class="menubar" aria-hidden="true">
+        <span>File</span><span>Edit</span><span>View</span><span>Image</span>
+      </div>
+      <div class="view easel">
+        <img class="avatar" src="assets/iqad.png" width="300" height="300" alt="iqad's avatar, a manga boy glancing back over his shoulder" />
+      </div>
+    </section>
   </main>
 
-  <script src="site.js?v=1"></script>
+  <script src="site.js?v=3"></script>
   <script>
     (() => {
       const go = () => document.documentElement.classList.add('is-ready');

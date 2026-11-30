@@ -6,24 +6,30 @@
   <title>iqad — 404</title>
   <meta name="description" content="This page isn't here." />
   <meta name="robots" content="noindex" />
-  <meta name="theme-color" content="#141414" />
+  <meta name="theme-color" content="#0000aa" />
   <link rel="icon" type="image/png" href="/assets/iqad.png" />
   <link rel="preload" href="/assets/fonts/DepartureMono-Regular.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="/site.css?v=13" />
+  <link rel="stylesheet" href="/site.css?v=15" />
   <style>html:not(.is-ready) main{visibility:hidden}</style>
-  <noscript><style>html:not(.is-ready) main{visibility:visible}.mark,h1,h1 .word,p,.stamp,.albums,.albums li{opacity:1!important;animation:none!important}</style></noscript>
+  <noscript><style>html:not(.is-ready) main{visibility:visible}</style></noscript>
 </head>
-<body>
+<body class="bsod">
   <main>
     <canvas class="mark" width="72" height="72" role="img" aria-label="iqad, looking around"></canvas>
-    <h1 style="--delay: 80ms">404</h1>
-    <p class="stamp" style="--delay: 200ms">nothing here</p>
-    <p style="--delay: 360ms">
+    <h1>404</h1>
+    <p>A fatal exception 404 has occurred at <span id="where">iqad.me</span>.</p>
+    <p class="stamp">nothing here</p>
+    <p>
       <a href="/">← home</a>
     </p>
+    <p>Press any key to continue <span class="cursor" aria-hidden="true">_</span></p>
+    <picture>
+      <source srcset="/assets/gifs/cry.png" media="(prefers-reduced-motion: reduce)" />
+      <img src="/assets/gifs/cry.gif" width="420" height="182" alt="" />
+    </picture>
   </main>
 
-  <script src="/site.js?v=1"></script>
+  <script src="/site.js?v=3"></script>
   <script>
     (() => {
       const go = () => document.documentElement.classList.add('is-ready');
@@ -32,6 +38,13 @@
         ? document.fonts.ready
         : Promise.resolve();
       ready.then(() => { clearTimeout(fail); go(); }).catch(go);
+    })();
+    (() => {
+      document.getElementById('where').textContent = location.host + location.pathname;
+      addEventListener('keydown', e => {
+        if (e.ctrlKey || e.metaKey || e.altKey || e.key.length > 1 && e.key !== 'Enter') return;
+        location.href = '/';
+      });
     })();
     (() => {
       const canvas = document.querySelector('canvas.mark');
