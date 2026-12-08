@@ -1,6 +1,16 @@
 (() => {
   const ASSETS = new URL('assets/', document.currentScript.src).href;
   const html = document.documentElement;
+  // Keep the static content visible if the script never loads.
+  html.classList.add('is-starting');
+  const reveal = () => {
+    if (!html.classList.replace('is-starting', 'is-ready')) return;
+    document.dispatchEvent(new Event('site-ready'));
+  };
+  const fallback = setTimeout(reveal, 1600);
+  const fonts = document.fonts ? document.fonts.ready : Promise.resolve();
+  fonts.then(() => { clearTimeout(fallback); reveal(); }, reveal);
+
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const stacked = matchMedia('(max-width: 1180px)');
   const fine = matchMedia('(hover: hover) and (pointer: fine)');

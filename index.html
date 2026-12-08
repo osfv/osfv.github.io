@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src https://api.github.com; base-uri 'none'; form-action 'self'" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>iqad</title>
   <meta name="description" content="Discord bots, backend experiments, and small tools by Vince." />
@@ -19,9 +21,7 @@
   <link rel="icon" type="image/png" href="/assets/iqad.png" />
   <link rel="canonical" href="https://iqad.me" />
   <link rel="preload" href="assets/fonts/DepartureMono-Regular.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="site.css?v=16" />
-  <style>html:not(.is-ready) main{visibility:hidden}</style>
-  <noscript><style>html:not(.is-ready) main{visibility:visible}</style></noscript>
+  <link rel="stylesheet" href="site.css?v=17" />
 </head>
 <body class="home">
   <main class="desk">
@@ -129,16 +129,6 @@
     </section>
   </main>
 
-  <script src="site.js?v=4"></script>
-  <script>
-    (() => {
-      const go = () => document.documentElement.classList.add('is-ready');
-      const fail = setTimeout(go, 1600);
-      const ready = (document.fonts && document.fonts.ready)
-        ? document.fonts.ready
-        : Promise.resolve();
-      ready.then(() => { clearTimeout(fail); go(); }).catch(go);
-    })();
-  </script>
+  <script src="site.js?v=5"></script>
 </body>
 </html>

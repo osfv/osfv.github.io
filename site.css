@@ -60,7 +60,7 @@ body {
 
 ::selection { background: var(--navy); color: #fff; }
 
-html:not(.is-ready) main,
+html.is-starting main,
 html.is-booting :is(main, .icons, .taskbar) {
   visibility: hidden;
 }
@@ -763,6 +763,7 @@ html.is-ready:not(.is-booting) .page > * { animation: snap-in 360ms steps(3, end
 /* media player */
 
 .player { padding: 8px 0 0; }
+html:not(.is-loading) .player { visibility: hidden; }
 
 html.is-loading .player {
   animation: snap-in 360ms steps(3, end) both;
@@ -880,6 +881,11 @@ html.is-tracks .cube { display: none; }
 
 .key[aria-pressed="true"] { background: var(--checker); }
 .key.gap { margin-left: 10px; }
+.key[data-act="play"] { --n: 12; }
+.key[data-act="pause"] { --n: 13; }
+.key[data-act="stop"] { --n: 14; }
+.key[data-step="-1"] { --n: 15; }
+.key[data-step="1"] { --n: 16; }
 .listen { margin-left: auto; }
 
 .display {
@@ -906,6 +912,7 @@ html.is-tracks .cube { display: none; }
 .readout-title.is-scrolling { text-overflow: clip; }
 
 .statusbar .mute {
+  --n: 17;
   display: flex;
   align-items: center;
   padding: 0 2px;
