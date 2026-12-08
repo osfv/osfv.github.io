@@ -1,7 +1,8 @@
 """Check the two public pages against the site's single /* header rule."""
 import sys
 from pathlib import Path
-from urllib.request import urlopen
+from urllib.error import URLError
+from urllib.request import Request, urlopen
 
 
 def main():
@@ -14,11 +15,18 @@ def main():
     failures = []
     for path in ("/", "/now"):
         url = origin + path
-        with urlopen(url, timeout=15) as response:
-            for name, value in expected.items():
-                actual = response.headers.get_all(name, [])
-                if actual != [value]:
-                    failures.append(f"{url}  {name}: {actual or 'missing'} (expected {value})")
+        # Cloudflare rejects urllib's default user agent with error 1010.
+        request = Request(url, headers={
+            "User-Agent": "iqad.me-header-check/1.0 (+https://github.com/osfv/osfv.github.io)"
+        })
+        try:
+            with urlopen(request, timeout=15) as response:
+                for name, value in expected.items():
+                    actual = response.headers.get_all(name, [])
+                    if actual != [value]:
+                        failures.append(f"{url}  {name}: {actual or 'missing'} (expected {value})")
+        except (URLError, TimeoutError) as error:
+            failures.append(f"{url}  {error}")
     if failures:
         raise SystemExit("\n".join(failures))
     print(f"{origin}/ and /now match _headers")
